@@ -72,6 +72,11 @@
           <div><label for="description">Description (max 10)</label><input id="description" value="PAYMENT" maxlength="10"></div>
           <div><label for="effectiveDate">Effective date</label><input id="effectiveDate" type="date"></div>
         </div>
+        <label class="check"><input type="checkbox" id="balanced"> Add an offsetting entry (balanced file) &ndash; only if your bank asks for one</label>
+        <div class="row" id="offsetRow" hidden>
+          <div><label for="offsetAccount">Your own account number (for the offset)</label><input id="offsetAccount" maxlength="17" autocomplete="off" placeholder="up to 17 digits"></div>
+          <div><label for="offsetType">Account type</label><select id="offsetType"><option value="checking">Checking</option><option value="savings">Savings</option></select></div>
+        </div>
         <div class="actions">
           <button id="make" type="button">Check and build file</button>
           <button class="ghost" id="sampleBank" type="button">Fill sample details</button>
@@ -84,7 +89,7 @@
       <ul class="msgs" id="msgs"></ul>
       <pre id="out" hidden></pre>
       <div class="actions"><button id="download" type="button" disabled>Download .ach file</button></div>
-      <p class="note">Free version: up to 5 payments per file, one batch, PPD or CCD, no addenda. Files are unbalanced (no offsetting entry); ask your bank whether it needs a balanced file. Larger batches are planned as a paid option.</p>
+      <p class="note">Free version: up to 5 payments per file, one batch, PPD or CCD, no addenda. Files are unbalanced by default; tick the offset option if your bank needs a balanced file. Larger batches are planned as a paid option.</p>
     </section>
   </div>
 
@@ -157,10 +162,12 @@ $('effectiveDate').value = d.toISOString().slice(0, 10);
 let current = null;
 $('sampleGood').onclick = () => { $('csv').value = GOOD; };
 $('sampleHard').onclick = () => { $('csv').value = HARD; };
+$('balanced').onchange = () => { $('offsetRow').hidden = !$('balanced').checked; };
 $('sampleBank').onclick = () => { for (const [k, v] of Object.entries(SAMPLE_BANK)) $(k).value = v; };
 $('make').onclick = () => {
   const s = Object.fromEntries(['companyName', 'companyId', 'bankName', 'bankRouting', 'direction', 'secCode', 'description', 'effectiveDate'].map((k) => [k, $(k).value.trim()]));
   s.companyId = s.companyId.toUpperCase();
+  if ($('balanced').checked) { s.balanced = true; s.offsetAccount = $('offsetAccount').value.trim(); s.offsetType = $('offsetType').value; }
   s.createdAt = new Date().toISOString().slice(0, 16);
   const r = makeAchFile($('csv').value, s, { allowDuplicates: $('dups').checked, maxEntries: FREE_LIMIT });
   render($('msgs'), [...r.errors.map((m) => ['err', m, 'Row']), ...r.warnings.map((m) => ['warn', m, 'Row'])]);

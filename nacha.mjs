@@ -147,6 +147,10 @@ export function checkSettings(s) {
   need('effectiveDate', /^\d{4}-\d{2}-\d{2}$/, 'effective date must be YYYY-MM-DD');
   need('createdAt', /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/, 'creation time must be an ISO timestamp');
   if (!['PPD', 'CCD'].includes(s.secCode)) errors.push({ line: 0, message: 'entry class must be PPD (people) or CCD (businesses)' });
+  if (s.balanced) {
+    if (!/^[A-Z0-9]{1,17}$/.test((s.offsetAccount ?? '').toUpperCase())) errors.push({ line: 0, message: 'balanced file: your own account number (for the offset entry) is required, up to 17 letters or digits' });
+    if (s.offsetType && !['checking', 'savings'].includes(s.offsetType)) errors.push({ line: 0, message: 'balanced file: offset account type must be checking or savings' });
+  }
   if (!['credit', 'debit'].includes(s.direction)) errors.push({ line: 0, message: 'direction must be credit (pay out) or debit (collect)' });
   for (const k of ['companyName', 'bankName', 'description']) {
     if (s[k] && !ACH_TEXT.test(s[k].toUpperCase())) errors.push({ line: 0, message: `${k} contains characters that ACH files cannot carry` });
@@ -157,7 +161,7 @@ export function checkSettings(s) {
 export function buildFile(entries, s) {
   const odfi = s.bankRouting.slice(0, 8);
   const credit = s.direction === 'credit';
-  const svc = credit ? '220' : '225';
+  const svc = s.balanced ? '200' : (credit ? '220' : '225');
   const lines = [];
   lines.push('1' + '01' + ' ' + s.bankRouting + s.companyId.padStart(10, ' ') + yymmdd(s.createdAt) +
     s.createdAt.slice(11, 13) + s.createdAt.slice(14, 16) + (s.fileIdModifier ?? 'A') + '094' + '10' + '1' +
@@ -172,8 +176,18 @@ export function buildFile(entries, s) {
       '  ' + '0' + odfi + padL(seq, 7));
     hash += BigInt(e.routing.slice(0, 8)); total += e.cents;
   }
+  let debit = credit ? 0n : total, cr = credit ? total : 0n;
+  if (s.balanced) {
+    // Offset entry: one opposite-direction entry against the company's own account, so the batch nets to zero.
+    seq++;
+    const sav = s.offsetType === 'savings';
+    const code = credit ? (sav ? '37' : '27') : (sav ? '32' : '22');
+    lines.push('6' + code + s.bankRouting + padR(s.offsetAccount.toUpperCase(), 17) + padL(total, 10) + padR('OFFSET', 15) +
+      padR(s.companyName.toUpperCase(), 22) + '  ' + '0' + odfi + padL(seq, 7));
+    hash += BigInt(s.bankRouting.slice(0, 8));
+    if (credit) debit += total; else cr += total;
+  }
   const h = padL(hash % 10000000000n, 10);
-  const debit = credit ? 0n : total, cr = credit ? total : 0n;
   lines.push('8' + svc + padL(seq, 6) + h + padL(debit, 12) + padL(cr, 12) + padR(s.companyId, 10) + padR('', 19) + padR('', 6) + odfi + padL(1, 7));
   const blocks = Math.ceil((lines.length + 1) / 10);
   lines.push('9' + padL(1, 6) + padL(blocks, 6) + padL(seq, 8) + h + padL(debit, 12) + padL(cr, 12) + padR('', 39));
@@ -251,7 +265,7 @@ export function makeAchFile(csvText, settings, opts = {}) {
   const check = validateFile(file); // refuse to hand over anything our own validator rejects
   if (!check.ok) return { ok: false, errors: check.problems.map((x) => ({ line: 0, message: `internal check failed: ${x.message}` })), warnings };
   const totalCents = entries.reduce((a, e) => a + e.cents, 0n);
-  return { ok: true, file, warnings, errors: [], summary: { entries: entries.length, totalCents, total: centsToText(totalCents) } };
+  return { ok: true, file, warnings, errors: [], summary: { entries: entries.length, balanced: !!settings.balanced, totalCents, total: centsToText(totalCents) } };
 }
 
 export function centsToText(c) {
