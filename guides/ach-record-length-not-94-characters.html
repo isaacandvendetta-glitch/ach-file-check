@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ACH Record Length Is Not 94 Characters: How to Fix — ACH File Check</title>
+<meta name="description" content="Why a bank says an ACH record is not 94 characters long: trimmed spaces, tabs, Excel or Notepad edits. How to find the bad line and fix it.">
+<link rel="canonical" href="https://isaacandvendetta-glitch.github.io/ach-file-check/guides/ach-record-length-not-94-characters.html">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="top"><div><a class="brand" href="../">ACH File Check</a><a href="./">Guides</a><a href="../privacy.html">Privacy and terms</a></div></header>
+<main class="article">
+<h1>ACH Record Length Is Not 94 Characters: How to Fix</h1>
+
+<p>Every line in an ACH (NACHA) file must be exactly 94 characters long, counting spaces. If even one line is shorter or longer, the bank cannot tell where each field starts, so it rejects the whole file.</p>
+
+<h2>Why the length is so strict</h2>
+<p>ACH files have no commas or other separators. Each piece of information sits at fixed positions: on a payment line, for example, the account number is positions 13-29 and the amount is positions 30-39. Unused room is filled with spaces. Those spaces are part of the record. Remove one and everything after it moves one place to the left.</p>
+
+<h2>Common causes</h2>
+<ul>
+<li><strong>Trailing spaces were trimmed.</strong> The file header and the file control record end in a run of spaces. Many text editors, email programs and "clean up" settings remove spaces at the end of a line.</li>
+<li><strong>The file was opened in Excel.</strong> A spreadsheet treats the line as a cell, may strip spaces or change long numbers, and saves something that is no longer fixed-width.</li>
+<li><strong>Tabs.</strong> A tab looks like several spaces on screen but counts as one character.</li>
+<li><strong>A hand edit changed the length.</strong> Typing a longer name or account number without deleting the same number of spaces makes the line 95 or more.</li>
+<li><strong>A blank line</strong> in the middle of the file, which counts as a record of 0 characters.</li>
+<li><strong>The file was pasted</strong> into an email or document and copied back out, which can wrap or reflow lines.</li>
+</ul>
+
+<h2>How to find the bad line</h2>
+<p>Open the file in a plain-text editor that shows the column number of the cursor, and press End on each line: the cursor should sit just after column 94. Quicker, run the file through the checker on this site. It reports each wrong line by number, for example "record is 87 characters, must be 94". Length is checked first, so fix these before expecting any other results.</p>
+
+<h2>How to fix it</h2>
+<ol>
+<li>If you still have the spreadsheet or the software that produced the file, correct the data there and create the file again. This is safer than repairing lines by hand.</li>
+<li>If you must edit by hand, replace characters instead of inserting them, and keep the padding: text fields are filled with spaces on the right, number fields with zeros on the left.</li>
+<li>Turn off any editor setting that trims trailing whitespace or converts spaces to tabs.</li>
+<li>Send the file to your bank as a file upload or attachment, never as pasted text.</li>
+</ol>
+<p>Line endings are a separate matter. Files built here end each line with a carriage return and line feed, which do not count toward the 94.</p>
+
+<p>To test a file before sending it, <a href="../">check or build a file free</a>.</p>
+
+<div class="cta"><strong>Have a file to fix?</strong> Check it in your browser, free. Nothing is uploaded. <a href="../">Open the checker</a></div>
+<h2>Related guides</h2><ul><li><a href="ach-entry-hash-wrong.html">ACH Entry Hash Wrong? How to Calculate It by Hand</a></li><li><a href="routing-number-check-digit.html">Routing Number Check Digit: The 3-7-1 Formula</a></li><li><a href="excel-leading-zero-routing-account-number.html">Excel Drops Leading Zeros in Routing Numbers: Fix</a></li><li><a href="create-nacha-file-from-excel.html">How to Create a NACHA File from Excel or Google Sheets</a></li></ul>
+</main>
+<footer><a href="../privacy.html">Privacy and terms</a> · General information, not bank-specific advice. Confirm requirements with your bank.</footer>
+</body>
+</html>

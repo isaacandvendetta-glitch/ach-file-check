@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://isaacandvendetta-glitch.github.io/ach-file-check/sitemap.xml

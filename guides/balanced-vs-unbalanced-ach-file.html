@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Balanced vs Unbalanced ACH Files: What Is an Offset? — ACH File Check</title>
+<meta name="description" content="A balanced ACH file includes an offsetting entry to your own account; an unbalanced one does not. How to find out which your bank needs.">
+<link rel="canonical" href="https://isaacandvendetta-glitch.github.io/ach-file-check/guides/balanced-vs-unbalanced-ach-file.html">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="top"><div><a class="brand" href="../">ACH File Check</a><a href="./">Guides</a><a href="../privacy.html">Privacy and terms</a></div></header>
+<main class="article">
+<h1>Balanced vs Unbalanced ACH Files: What Is an Offset?</h1>
+
+<p>A balanced ACH file contains one extra entry, called an offset, that moves the total out of (or into) your own account, so debits and credits in the file are equal. An unbalanced file lists only the payments to other parties, and your bank creates the offset itself.</p>
+
+<h2>Example</h2>
+<p>Suppose a payroll file pays three fictional employees $1,250.00, $980.50 and $2,100.75, a total of $4,331.25.</p>
+<table>
+<thead><tr><th></th><th>Unbalanced</th><th>Balanced</th></tr></thead>
+<tbody>
+<tr><td>Entries</td><td>3 credits to employees</td><td>3 credits to employees, plus 1 debit to your own account for $4,331.25</td></tr>
+<tr><td>Service class</td><td>220 (credits only)</td><td>200 (mixed debits and credits)</td></tr>
+<tr><td>Total credits</td><td>$4,331.25</td><td>$4,331.25</td></tr>
+<tr><td>Total debits</td><td>$0.00</td><td>$4,331.25</td></tr>
+<tr><td>Entry count</td><td>3</td><td>4</td></tr>
+</tbody>
+</table>
+<p>The offset is an ordinary entry record with your company's own routing and account number. In a file that collects money, it is a credit to your account instead of a debit.</p>
+
+<h2>Why banks differ</h2>
+<p>Either way, the money has to leave or reach your account. The only question is who writes that entry. Some banks' systems already know which account to use from your ACH agreement and add the offset automatically; they may reject a file that includes one. Other banks' systems process exactly what is in the file and expect it to balance. It is a matter of how each bank set up its origination service, so there is no single right answer.</p>
+
+<h2>How to find out which yours needs</h2>
+<ul>
+<li>Read the ACH file specification or upload guide your bank gave you; look for the words balanced, unbalanced or offset.</li>
+<li>Ask the bank's treasury or cash management support directly: "Do you require balanced or unbalanced NACHA files?"</li>
+<li>Look at a file the bank accepted before. If the batch header service class is 200 and one entry is for your own account with an amount equal to all the others combined, the bank takes balanced files.</li>
+<li>Ask whether the bank offers a test upload before real money moves.</li>
+</ul>
+
+<h2>What this tool does</h2>
+<p>The builder on this site makes unbalanced files only: a credits-only or debits-only batch with no offsetting entry. If your bank requires balanced files, do not upload a file built here. The checker will read a mixed batch and verify that its debit and credit totals match the entries, but it does not decide whether your bank wants an offset.</p>
+
+<p>Once you know what your bank expects, <a href="../">check or build a file free</a>.</p>
+
+<div class="cta"><strong>Have a file to fix?</strong> Check it in your browser, free. Nothing is uploaded. <a href="../">Open the checker</a></div>
+<h2>Related guides</h2><ul><li><a href="ach-entry-hash-wrong.html">ACH Entry Hash Wrong? How to Calculate It by Hand</a></li><li><a href="ach-record-length-not-94-characters.html">ACH Record Length Is Not 94 Characters: How to Fix</a></li><li><a href="routing-number-check-digit.html">Routing Number Check Digit: The 3-7-1 Formula</a></li><li><a href="excel-leading-zero-routing-account-number.html">Excel Drops Leading Zeros in Routing Numbers: Fix</a></li></ul>
+</main>
+<footer><a href="../privacy.html">Privacy and terms</a> · General information, not bank-specific advice. Confirm requirements with your bank.</footer>
+</body>
+</html>

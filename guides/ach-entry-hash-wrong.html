@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ACH Entry Hash Wrong? How to Calculate It by Hand — ACH File Check</title>
+<meta name="description" content="What the ACH entry hash is, how to add it up by hand from the routing numbers in your file, and the usual reasons a bank says it is wrong.">
+<link rel="canonical" href="https://isaacandvendetta-glitch.github.io/ach-file-check/guides/ach-entry-hash-wrong.html">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="top"><div><a class="brand" href="../">ACH File Check</a><a href="./">Guides</a><a href="../privacy.html">Privacy and terms</a></div></header>
+<main class="article">
+<h1>ACH Entry Hash Wrong? How to Calculate It by Hand</h1>
+
+<p>The entry hash is a checksum: add up the first 8 digits of the receiving routing number on every payment line, and keep the last 10 digits of the result. If the number stored in your file is different from that sum, the bank rejects the file, because it means payment lines were added, removed or changed after the totals were written.</p>
+
+<h2>Where the hash lives</h2>
+<p>An ACH file is made of 94-character lines called records. Payment lines start with <code>6</code> and are called entry records. The hash appears twice:</p>
+<ul>
+<li>in the batch control record (the line starting with <code>8</code>), positions 11-20;</li>
+<li>in the file control record (the first line starting with <code>9</code>), positions 22-31.</li>
+</ul>
+<p>It is not a dollar amount and it has no meaning beyond being a cross-check.</p>
+
+<h2>How to compute it</h2>
+<ol>
+<li>On each entry record, read positions 4-11. That is the routing number without its last digit.</li>
+<li>Add those 8-digit numbers together.</li>
+<li>If the sum is longer than 10 digits, throw away digits from the left until 10 remain.</li>
+<li>If it is shorter, put zeros in front until it is 10 digits long.</li>
+</ol>
+
+<h2>Worked example</h2>
+<table>
+<thead><tr><th>Payee (fictional)</th><th>Routing number</th><th>First 8 digits</th></tr></thead>
+<tbody>
+<tr><td>Maria Lopez</td><td>021000021</td><td>02100002</td></tr>
+<tr><td>Dan Okafor</td><td>011000015</td><td>01100001</td></tr>
+<tr><td>Priya Shah</td><td>121000248</td><td>12100024</td></tr>
+<tr><td colspan="2">Sum</td><td>15300027</td></tr>
+</tbody>
+</table>
+<p>Padded to 10 digits, the entry hash is <code>0015300027</code>. With one batch in the file, the batch control and the file control carry the same value. With several batches, the file hash is the sum of all the entries in all batches, again cut to the last 10 digits.</p>
+
+<h2>Usual causes of a wrong hash</h2>
+<ul>
+<li>A payment line was deleted or added in a text editor and the control records were not updated.</li>
+<li>A routing number was corrected by hand after the file was made.</li>
+<li>All 9 digits of each routing number were added instead of the first 8.</li>
+<li>The batch control was fixed but the file control was not, or the other way round.</li>
+<li>A long sum was cut from the right instead of the left.</li>
+</ul>
+<p>The safest fix is to correct the spreadsheet and build the file again, so every total is recalculated together. The checker on this site recomputes the hash and reports "batch entry hash does not match the entries" or "file entry hash is wrong" when it disagrees.</p>
+
+<p>You can <a href="../">check or build a file free</a> in your browser; nothing is uploaded.</p>
+
+<div class="cta"><strong>Have a file to fix?</strong> Check it in your browser, free. Nothing is uploaded. <a href="../">Open the checker</a></div>
+<h2>Related guides</h2><ul><li><a href="ach-record-length-not-94-characters.html">ACH Record Length Is Not 94 Characters: How to Fix</a></li><li><a href="routing-number-check-digit.html">Routing Number Check Digit: The 3-7-1 Formula</a></li><li><a href="excel-leading-zero-routing-account-number.html">Excel Drops Leading Zeros in Routing Numbers: Fix</a></li><li><a href="create-nacha-file-from-excel.html">How to Create a NACHA File from Excel or Google Sheets</a></li></ul>
+</main>
+<footer><a href="../privacy.html">Privacy and terms</a> · General information, not bank-specific advice. Confirm requirements with your bank.</footer>
+</body>
+</html>

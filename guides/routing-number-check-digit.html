@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Routing Number Check Digit: The 3-7-1 Formula — ACH File Check</title>
+<meta name="description" content="How the 3-7-1 check digit formula for US bank routing numbers works, with a worked example and how it catches a mistyped number.">
+<link rel="canonical" href="https://isaacandvendetta-glitch.github.io/ach-file-check/guides/routing-number-check-digit.html">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="top"><div><a class="brand" href="../">ACH File Check</a><a href="./">Guides</a><a href="../privacy.html">Privacy and terms</a></div></header>
+<main class="article">
+<h1>Routing Number Check Digit: The 3-7-1 Formula</h1>
+
+<p>The ninth digit of a US bank routing number is a check digit worked out from the first eight. Multiply the nine digits by 3, 7, 1, 3, 7, 1, 3, 7, 1, add the results, and the total must end in 0; if it does not, the number was typed wrong.</p>
+
+<h2>Worked example: 021000021</h2>
+<table>
+<thead><tr><th>Digit</th><th>0</th><th>2</th><th>1</th><th>0</th><th>0</th><th>0</th><th>0</th><th>2</th><th>1</th></tr></thead>
+<tbody>
+<tr><td>Weight</td><td>3</td><td>7</td><td>1</td><td>3</td><td>7</td><td>1</td><td>3</td><td>7</td><td>1</td></tr>
+<tr><td>Product</td><td>0</td><td>14</td><td>1</td><td>0</td><td>0</td><td>0</td><td>0</td><td>14</td><td>1</td></tr>
+</tbody>
+</table>
+<p>0 + 14 + 1 + 0 + 0 + 0 + 0 + 14 + 1 = 30. Thirty ends in 0, so the number passes.</p>
+
+<h2>A mistyped number</h2>
+<p>Swap the last two digits and you get 021000012. The products are now 0, 14, 1, 0, 0, 0, 0, 7 and 2, which add up to 24. That does not end in 0, so the number is rejected.</p>
+
+<h2>Working out the ninth digit yourself</h2>
+<p>Apply the weights to the first eight digits only. For 02100002 the total is 0 + 14 + 1 + 0 + 0 + 0 + 0 + 14 = 29. The check digit is whatever you must add to reach the next multiple of 10: here 30 - 29 = 1. If the total already ends in 0, the check digit is 0.</p>
+
+<h2>What the check catches and what it does not</h2>
+<ul>
+<li>It catches any single wrong digit.</li>
+<li>It catches two neighboring digits typed in the wrong order, unless those two digits differ by exactly 5 (for example 1 and 6).</li>
+<li>It does not prove the routing number belongs to a real bank, or to the bank your payee uses. A wrong but well-formed number passes.</li>
+<li>It says nothing about the account number, which has no standard check digit.</li>
+</ul>
+
+<h2>Quick ways to spot a bad routing number</h2>
+<ul>
+<li><strong>Eight digits.</strong> Routing numbers are always nine digits. Eight usually means a spreadsheet removed a leading zero.</li>
+<li><strong>Read from a card.</strong> The long number on a debit card is not a routing number.</li>
+<li><strong>Compare with a check or the payee's direct deposit form</strong> if the formula fails.</li>
+</ul>
+
+<h2>In an ACH file</h2>
+<p>On each payment line (a record starting with <code>6</code>) the first eight digits are in positions 4-11 and the check digit is in position 12. The tool on this site applies the 3-7-1 test to every payee's routing number and to your own bank's, and refuses to build a file if any fails, telling you the spreadsheet row.</p>
+
+<p>To test a list of routing numbers at once, <a href="../">check or build a file free</a>.</p>
+
+<div class="cta"><strong>Have a file to fix?</strong> Check it in your browser, free. Nothing is uploaded. <a href="../">Open the checker</a></div>
+<h2>Related guides</h2><ul><li><a href="ach-entry-hash-wrong.html">ACH Entry Hash Wrong? How to Calculate It by Hand</a></li><li><a href="ach-record-length-not-94-characters.html">ACH Record Length Is Not 94 Characters: How to Fix</a></li><li><a href="excel-leading-zero-routing-account-number.html">Excel Drops Leading Zeros in Routing Numbers: Fix</a></li><li><a href="create-nacha-file-from-excel.html">How to Create a NACHA File from Excel or Google Sheets</a></li></ul>
+</main>
+<footer><a href="../privacy.html">Privacy and terms</a> · General information, not bank-specific advice. Confirm requirements with your bank.</footer>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to Create a NACHA File from Excel or Google Sheets — ACH File Check</title>
+<meta name="description" content="Step-by-step: the spreadsheet columns you need and how to turn rows from Excel or Google Sheets into a NACHA ACH file for your bank.">
+<link rel="canonical" href="https://isaacandvendetta-glitch.github.io/ach-file-check/guides/create-nacha-file-from-excel.html">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="top"><div><a class="brand" href="../">ACH File Check</a><a href="./">Guides</a><a href="../privacy.html">Privacy and terms</a></div></header>
+<main class="article">
+<h1>How to Create a NACHA File from Excel or Google Sheets</h1>
+
+<p>To make a NACHA file from a spreadsheet you need one row per payment with the payee name, routing number, account number and amount, plus a few details about your own company and bank. A builder then writes those rows into the fixed 94-character layout banks accept.</p>
+
+<h2>Columns</h2>
+<table>
+<thead><tr><th>Column heading</th><th>Required</th><th>Rules</th></tr></thead>
+<tbody>
+<tr><td>Name</td><td>Yes</td><td>Plain letters, digits and common punctuation; shortened to 22 characters</td></tr>
+<tr><td>Routing Number</td><td>Yes</td><td>Exactly 9 digits</td></tr>
+<tr><td>Account Number</td><td>Yes</td><td>Up to 17 letters or digits</td></tr>
+<tr><td>Amount</td><td>Yes</td><td>Dollars, at most 2 decimals, above zero</td></tr>
+<tr><td>Type</td><td>No</td><td>checking or savings; blank means checking</td></tr>
+<tr><td>ID</td><td>No</td><td>Your reference, up to 15 characters</td></tr>
+</tbody>
+</table>
+
+<h2>Example sheet (made-up data)</h2>
+<pre>Name,Routing Number,Account Number,Amount,Type,ID
+Maria Lopez,021000021,4455667788,1250.00,checking,EMP001
+Dan Okafor,011000015,900123456,980.50,savings,EMP002
+Priya Shah,121000248,7700112233,2100.75,checking,EMP003</pre>
+
+<h2>Steps</h2>
+<ol>
+<li>Format the routing and account columns as Text first, so leading zeros survive.</li>
+<li>Enter one payment per row under a heading row.</li>
+<li>Select the heading row and the payment rows in the sheet and copy them.</li>
+<li>Paste them into the tool. It reads rows copied straight from Excel or Google Sheets, and also the text of a saved CSV file.</li>
+<li>Enter your details: company name (up to 16 characters), the company ID your bank assigned (9-10 letters or digits), bank name, your bank's routing number, whether you are paying out or collecting, PPD for people or CCD for businesses, a description of up to 10 characters, and the effective date.</li>
+<li>Build the file. If any row has a problem you get the row number and the reason, and no file is produced.</li>
+<li>Download the file and upload it through your bank's ACH service.</li>
+</ol>
+
+<h2>Things it will stop on</h2>
+<ul>
+<li>A routing number that fails its check digit or has lost a leading zero.</li>
+<li>Negative or zero amounts, or more than two decimals.</li>
+<li>Two rows with the same payee, account and amount, unless you confirm the repeat is intended.</li>
+<li>Accented or non-Latin characters, which ACH files cannot carry.</li>
+</ul>
+
+<h2>Limits to know first</h2>
+<p>The tool writes one batch per file, PPD or CCD only, with no addenda records and no zero-dollar test entries (prenotes). Files are unbalanced, meaning they contain no offsetting entry to your own account; some banks require balanced files, so ask yours. The free version builds up to 5 payments. Everything runs in your browser and nothing is uploaded.</p>
+
+<p>When your sheet is ready, <a href="../">check or build a file free</a>.</p>
+
+<div class="cta"><strong>Have a file to fix?</strong> Check it in your browser, free. Nothing is uploaded. <a href="../">Open the checker</a></div>
+<h2>Related guides</h2><ul><li><a href="ach-entry-hash-wrong.html">ACH Entry Hash Wrong? How to Calculate It by Hand</a></li><li><a href="ach-record-length-not-94-characters.html">ACH Record Length Is Not 94 Characters: How to Fix</a></li><li><a href="routing-number-check-digit.html">Routing Number Check Digit: The 3-7-1 Formula</a></li><li><a href="excel-leading-zero-routing-account-number.html">Excel Drops Leading Zeros in Routing Numbers: Fix</a></li></ul>
+</main>
+<footer><a href="../privacy.html">Privacy and terms</a> · General information, not bank-specific advice. Confirm requirements with your bank.</footer>
+</body>
+</html>

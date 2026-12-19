@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Excel Drops Leading Zeros in Routing Numbers: Fix — ACH File Check</title>
+<meta name="description" content="Stop Excel and Google Sheets removing leading zeros or showing account numbers as 1.23E+17, and why that damage breaks an ACH file.">
+<link rel="canonical" href="https://isaacandvendetta-glitch.github.io/ach-file-check/guides/excel-leading-zero-routing-account-number.html">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="top"><div><a class="brand" href="../">ACH File Check</a><a href="./">Guides</a><a href="../privacy.html">Privacy and terms</a></div></header>
+<main class="article">
+<h1>Excel Drops Leading Zeros in Routing Numbers: Fix</h1>
+
+<p>Excel removes leading zeros and shortens long numbers because it treats routing and account numbers as amounts to calculate with. Format those columns as Text before you type or paste anything, and re-enter any values that were already changed.</p>
+
+<h2>What goes wrong</h2>
+<table>
+<thead><tr><th>You entered</th><th>Excel shows</th><th>Problem</th></tr></thead>
+<tbody>
+<tr><td>011000015</td><td>11000015</td><td>Leading zero gone; 8 digits instead of 9</td></tr>
+<tr><td>123456789012</td><td>1.23457E+11</td><td>Shown in scientific notation</td></tr>
+<tr><td>12345678901234567</td><td>12345678901234500 (displayed as 1.23457E+16)</td><td>Excel keeps only 15 digits; the rest become zeros for good</td></tr>
+</tbody>
+</table>
+<p>The third case is the dangerous one. The digits are not hidden, they are lost, and no formatting change brings them back.</p>
+
+<h2>How to stop it in Excel</h2>
+<ol>
+<li>Select the routing and account columns before entering data.</li>
+<li>Choose Format Cells, then Text.</li>
+<li>Type or paste the numbers. They are now stored exactly as written.</li>
+</ol>
+<p>If the numbers arrive in a CSV file, do not double-click the file. Use Data, then From Text/CSV, and set those columns to Text during the import. Opening a CSV directly converts the columns to numbers before you get a chance to stop it.</p>
+
+<h2>How to stop it in Google Sheets</h2>
+<p>Select the columns, choose Format, Number, Plain text, and then enter the data.</p>
+
+<h2>Repairing a sheet that is already damaged</h2>
+<ul>
+<li><strong>Routing numbers</strong> are always 9 digits, so an 8-digit one can be repaired by putting the zero back in front. Then confirm it against the original source.</li>
+<li><strong>Account numbers</strong> vary in length, so you cannot tell whether a zero is missing. Go back to the voided check or direct deposit form and type it again into a Text column.</li>
+</ul>
+
+<h2>Why this corrupts an ACH file</h2>
+<p>An ACH file stores each value at fixed character positions. The routing number must fill exactly 9 positions and pass a check-digit test; an 8-digit number does neither. An account number with missing or zeroed digits is still a valid-looking account number, so the payment may be returned or reach the wrong account.</p>
+
+<h2>What the tool catches</h2>
+<p>The builder on this site stops with a message naming the row when a routing number has 8 digits, when a routing or account number is in scientific notation, or when the check digit fails. It cannot detect a leading zero missing from an account number, because it has no way to know the right length. That check is yours.</p>
+
+<p>Once the columns are stored as Text, <a href="../">check or build a file free</a>.</p>
+
+<div class="cta"><strong>Have a file to fix?</strong> Check it in your browser, free. Nothing is uploaded. <a href="../">Open the checker</a></div>
+<h2>Related guides</h2><ul><li><a href="ach-entry-hash-wrong.html">ACH Entry Hash Wrong? How to Calculate It by Hand</a></li><li><a href="ach-record-length-not-94-characters.html">ACH Record Length Is Not 94 Characters: How to Fix</a></li><li><a href="routing-number-check-digit.html">Routing Number Check Digit: The 3-7-1 Formula</a></li><li><a href="create-nacha-file-from-excel.html">How to Create a NACHA File from Excel or Google Sheets</a></li></ul>
+</main>
+<footer><a href="../privacy.html">Privacy and terms</a> · General information, not bank-specific advice. Confirm requirements with your bank.</footer>
+</body>
+</html>

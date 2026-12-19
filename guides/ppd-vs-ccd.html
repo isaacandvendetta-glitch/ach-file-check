@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PPD vs CCD: Which ACH Entry Class Should You Use? — ACH File Check</title>
+<meta name="description" content="PPD is for payments to or from personal accounts, CCD for business accounts. How to choose, and what transaction codes 22, 32, 27 and 37 mean.">
+<link rel="canonical" href="https://isaacandvendetta-glitch.github.io/ach-file-check/guides/ppd-vs-ccd.html">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="top"><div><a class="brand" href="../">ACH File Check</a><a href="./">Guides</a><a href="../privacy.html">Privacy and terms</a></div></header>
+<main class="article">
+<h1>PPD vs CCD: Which ACH Entry Class Should You Use?</h1>
+
+<p>Use PPD when the other party is a person with a personal bank account, and CCD when the other party is a business with a business account. The choice depends on who owns the account at the other end, not on what kind of company you are.</p>
+
+<h2>What the letters mean</h2>
+<ul>
+<li><strong>PPD</strong>, Prearranged Payment and Deposit: payroll direct deposit, expense reimbursements, and collecting recurring payments from individuals.</li>
+<li><strong>CCD</strong>, Corporate Credit or Debit: paying suppliers and contractors that are businesses, and collecting from business customers.</li>
+</ul>
+<p>These three-letter labels are called Standard Entry Class codes. The code is written once, in the batch header record (the line starting with <code>5</code>), positions 51-53, and applies to every payment in that batch.</p>
+
+<h2>Why it matters</h2>
+<p>The ACH rules treat consumers and businesses differently. In general, a consumer has much longer to dispute a debit they did not authorize than a business does, and the requirements for getting authorization are stricter for consumers. Labelling a personal account as CCD, or a business account as PPD, puts the payment under the wrong set of rules. Whichever you use, you need the account holder's permission before you debit them; ask your bank what form that permission must take.</p>
+
+<h2>Borderline cases</h2>
+<p>A sole proprietor or freelancer may be paid into a personal account or a business account. Go by the account: personal account, PPD; business account, CCD. If you do not know, ask the payee.</p>
+
+<h2>Transaction codes</h2>
+<p>Separately from PPD or CCD, each payment line carries a two-digit transaction code in positions 2-3 that says which way the money moves and what kind of account it is.</p>
+<table>
+<thead><tr><th>Code</th><th>Meaning</th><th>Typical use</th></tr></thead>
+<tbody>
+<tr><td>22</td><td>Credit to a checking account</td><td>Paying someone</td></tr>
+<tr><td>32</td><td>Credit to a savings account</td><td>Paying someone</td></tr>
+<tr><td>27</td><td>Debit from a checking account</td><td>Collecting from someone</td></tr>
+<tr><td>37</td><td>Debit from a savings account</td><td>Collecting from someone</td></tr>
+</tbody>
+</table>
+<p>A credit puts money into the other party's account; a debit takes money out of it. The batch header also carries a service class: 220 for a batch of credits only, 225 for debits only.</p>
+
+<h2>What this tool supports</h2>
+<p>The builder writes PPD or CCD, with the four codes above, in one batch per file. Because a batch has one entry class, people and businesses need separate files. It does not produce other entry classes such as WEB or TEL, addenda records, or zero-dollar test entries (prenotes).</p>
+
+<p>When you know which class you need, <a href="../">check or build a file free</a>.</p>
+
+<div class="cta"><strong>Have a file to fix?</strong> Check it in your browser, free. Nothing is uploaded. <a href="../">Open the checker</a></div>
+<h2>Related guides</h2><ul><li><a href="ach-entry-hash-wrong.html">ACH Entry Hash Wrong? How to Calculate It by Hand</a></li><li><a href="ach-record-length-not-94-characters.html">ACH Record Length Is Not 94 Characters: How to Fix</a></li><li><a href="routing-number-check-digit.html">Routing Number Check Digit: The 3-7-1 Formula</a></li><li><a href="excel-leading-zero-routing-account-number.html">Excel Drops Leading Zeros in Routing Numbers: Fix</a></li></ul>
+</main>
+<footer><a href="../privacy.html">Privacy and terms</a> · General information, not bank-specific advice. Confirm requirements with your bank.</footer>
+</body>
+</html>

@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ACH File Check — free NACHA file validator and builder</title>
+<meta name="description" content="Check a rejected ACH (NACHA) file or build one from a spreadsheet. Free, runs in your browser, nothing is uploaded. Shows the exact line and reason.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><div>
+  <a class="brand" href="./">ACH File Check</a>
+  <a href="guides/">Guides</a>
+  <a href="privacy.html">Privacy and terms</a>
+</div></header>
+<main>
+  <h1>Check an ACH file, or build one from a spreadsheet</h1>
+  <p class="lede">Find out why a bank rejected your NACHA file, or turn spreadsheet rows into a correctly formatted one. Everything runs in this browser tab. Your file and account numbers are never uploaded.</p>
+
+  <div class="tabs" role="tablist">
+    <button role="tab" id="tabCheck" aria-selected="true" aria-controls="panelCheck" type="button">Check an existing file</button>
+    <button role="tab" id="tabBuild" aria-selected="false" aria-controls="panelBuild" type="button">Build from a spreadsheet</button>
+  </div>
+
+  <div id="panelCheck" role="tabpanel" aria-labelledby="tabCheck">
+    <section class="card">
+      <h2>Your ACH file</h2>
+      <label for="achFile">Choose the file, or paste its contents below</label>
+      <input type="file" id="achFile" accept=".ach,.txt,.dat,text/plain">
+      <label for="achText">File contents</label>
+      <textarea id="achText" spellcheck="false" placeholder="101 021000021 1234567890..."></textarea>
+      <div class="actions">
+        <button id="check" type="button">Check file</button>
+        <button class="ghost" id="checkSample" type="button">Load a broken sample</button>
+      </div>
+    </section>
+    <section class="card" style="margin-top:20px" aria-live="polite">
+      <h2>Result</h2>
+      <p class="status" id="checkStatus">Nothing checked yet.</p>
+      <ul class="msgs" id="checkMsgs"></ul>
+      <p class="note">Checks: 94-character records, record order, routing check digits, entry counts, entry hash, debit and credit totals, block count and padding. Files with addenda records or more than the PPD/CCD basics are not fully supported yet.</p>
+    </section>
+  </div>
+
+  <div id="panelBuild" role="tabpanel" aria-labelledby="tabBuild" hidden>
+    <div class="grid">
+      <section class="card">
+        <h2>1 · Your payments</h2>
+        <label for="csv">Paste rows with a header. Columns: Name, Routing Number, Account Number, Amount, Type (optional), ID (optional)</label>
+        <textarea id="csv" spellcheck="false"></textarea>
+        <div class="actions">
+          <button class="ghost" id="sampleGood" type="button">Load clean sample</button>
+          <button class="ghost" id="sampleHard" type="button">Load sample with mistakes</button>
+        </div>
+        <label class="check"><input type="checkbox" id="dups"> I confirm repeated identical payments are intended</label>
+      </section>
+      <section class="card">
+        <h2>2 · Your bank details</h2>
+        <div class="row">
+          <div><label for="companyName">Company name (max 16)</label><input id="companyName" maxlength="16" placeholder="ACME BAKERY"></div>
+          <div><label for="companyId">Company ID from your bank</label><input id="companyId" maxlength="10" placeholder="1234567890"></div>
+        </div>
+        <div class="row">
+          <div><label for="bankName">Bank name</label><input id="bankName" maxlength="23" placeholder="YOUR BANK"></div>
+          <div><label for="bankRouting">Bank routing number</label><input id="bankRouting" maxlength="9" inputmode="numeric" placeholder="9 digits"></div>
+        </div>
+        <div class="row">
+          <div><label for="direction">Direction</label><select id="direction"><option value="credit">Pay out (credits)</option><option value="debit">Collect (debits)</option></select></div>
+          <div><label for="secCode">Paying</label><select id="secCode"><option value="PPD">People (PPD)</option><option value="CCD">Businesses (CCD)</option></select></div>
+        </div>
+        <div class="row">
+          <div><label for="description">Description (max 10)</label><input id="description" value="PAYMENT" maxlength="10"></div>
+          <div><label for="effectiveDate">Effective date</label><input id="effectiveDate" type="date"></div>
+        </div>
+        <div class="actions">
+          <button id="make" type="button">Check and build file</button>
+          <button class="ghost" id="sampleBank" type="button">Fill sample details</button>
+        </div>
+      </section>
+    </div>
+    <section class="card" style="margin-top:20px" aria-live="polite">
+      <h2>3 · Result</h2>
+      <p class="status" id="status">No file yet.</p>
+      <ul class="msgs" id="msgs"></ul>
+      <pre id="out" hidden></pre>
+      <div class="actions"><button id="download" type="button" disabled>Download .ach file</button></div>
+      <p class="note">Free version: up to 5 payments per file, one batch, PPD or CCD, no addenda. Files are unbalanced (no offsetting entry); ask your bank whether it needs a balanced file. Larger batches are planned as a paid option.</p>
+    </section>
+  </div>
+
+  <h2 style="margin-top:36px;font-size:20px">Guides</h2>
+  <!--GUIDES--><ul class="guides"><li><a href="guides/ach-entry-hash-wrong.html">ACH Entry Hash Wrong? How to Calculate It by Hand</a></li><li><a href="guides/ach-record-length-not-94-characters.html">ACH Record Length Is Not 94 Characters: How to Fix</a></li><li><a href="guides/routing-number-check-digit.html">Routing Number Check Digit: The 3-7-1 Formula</a></li><li><a href="guides/excel-leading-zero-routing-account-number.html">Excel Drops Leading Zeros in Routing Numbers: Fix</a></li><li><a href="guides/create-nacha-file-from-excel.html">How to Create a NACHA File from Excel or Google Sheets</a></li><li><a href="guides/nacha-file-format-explained.html">NACHA File Format Explained, Record by Record</a></li><li><a href="guides/ach-block-count-lines-of-9s.html">ACH Block Count and the Lines of 9s Explained</a></li><li><a href="guides/ppd-vs-ccd.html">PPD vs CCD: Which ACH Entry Class Should You Use?</a></li><li><a href="guides/balanced-vs-unbalanced-ach-file.html">Balanced vs Unbalanced ACH Files: What Is an Offset?</a></li><li><a href="guides/ach-batch-control-totals-do-not-match.html">ACH Batch Control Totals Do Not Match: How to Fix</a></li></ul><!--/GUIDES-->
+
+  <p class="note">This tool checks structure against the published NACHA record layout. It cannot know your bank's own extra rules, and it does not move money. Always confirm counts and totals with your bank before releasing payments.</p>
+</main>
+<footer>
+  <a href="privacy.html">Privacy and terms</a> · <a href="https://github.com/isaacandvendetta-glitch/ach-file-check/issues">Report a problem</a> (never post real account numbers)
+</footer>
+
+<script type="module">
+import { makeAchFile, validateFile, centsToText } from './nacha.mjs';
+const $ = (id) => document.getElementById(id);
+const FREE_LIMIT = 5;
+const GOOD = `Name,Routing Number,Account Number,Amount,Type,ID
+Maria Gonzalez,021000021,000123456789,"1,250.00",checking,E1001
+"O'Brien, Patrick",011000015,9876543210,980.55,savings,E1002
+Northwind Supplies LLC International,121000248,4455667788,10.10,checking,V2001`;
+const HARD = `Name,Routing Number,Account Number,Amount,Type,ID
+Maria Gonzalez,021000021,000123456789,"1,250.00",checking,E1001
+José Álvarez,011000015,9876543210,980.55,savings,E1002
+Dana Whitfield,21000021,5551234,300.00,checking,E1003
+Lee Chen,121000248,1.23457E+11,450.00,checking,E1004
+Sam Okafor,121000249,4455667788,75.005,checking,E1005`;
+const SAMPLE_BANK = { companyName: 'ACME BAKERY', companyId: '1234567890', bankName: 'SAMPLE BANK', bankRouting: '021000021' };
+
+// tabs
+const tabs = [['tabCheck', 'panelCheck'], ['tabBuild', 'panelBuild']];
+const show = (which) => tabs.forEach(([t, p]) => { $(t).setAttribute('aria-selected', String(t === which)); $(p).hidden = t !== which; });
+tabs.forEach(([t]) => { $(t).onclick = () => show(t); });
+if (location.hash === '#build') show('tabBuild');
+
+const render = (listEl, items) => {
+  listEl.replaceChildren();
+  for (const [cls, m, word] of items) {
+    const li = document.createElement('li'); li.className = cls;
+    li.textContent = (m.line ? `${word} ${m.line}: ` : '') + m.message; listEl.append(li);
+  }
+};
+
+// check an existing file
+$('achFile').onchange = async (e) => { const f = e.target.files[0]; if (f) $('achText').value = await f.text(); };
+$('checkSample').onclick = () => {
+  const r = makeAchFile(GOOD, { ...SAMPLE_BANK, secCode: 'PPD', direction: 'credit', description: 'PAYROLL', effectiveDate: '2027-01-04', createdAt: '2027-01-02T08:00' });
+  const lines = r.file.trimEnd().split('\r\n');
+  lines[2] = lines[2].slice(0, 29) + '0000135000' + lines[2].slice(39); // amount changed after the totals were written
+  lines[3] = lines[3].slice(0, 90);                                      // trailing characters trimmed by an editor
+  $('achText').value = lines.join('\r\n');
+};
+$('check').onclick = () => {
+  const text = $('achText').value;
+  const st = $('checkStatus');
+  if (!text.trim()) { st.className = 'status bad'; st.textContent = 'Paste or choose a file first.'; render($('checkMsgs'), []); return; }
+  const r = validateFile(text);
+  render($('checkMsgs'), r.problems.map((m) => ['err', m, 'Line']));
+  if (r.ok) {
+    st.className = 'status ok';
+    st.textContent = `No structural problems found: ${r.summary.entries} entries, credits ${centsToText(r.summary.creditCents)}, debits ${centsToText(r.summary.debitCents)}.`;
+  } else {
+    st.className = 'status bad';
+    st.textContent = `${r.problems.length} problem${r.problems.length === 1 ? '' : 's'} found.`;
+  }
+};
+
+// build from a spreadsheet
+const d = new Date(Date.now() + 2 * 864e5);
+$('effectiveDate').value = d.toISOString().slice(0, 10);
+let current = null;
+$('sampleGood').onclick = () => { $('csv').value = GOOD; };
+$('sampleHard').onclick = () => { $('csv').value = HARD; };
+$('sampleBank').onclick = () => { for (const [k, v] of Object.entries(SAMPLE_BANK)) $(k).value = v; };
+$('make').onclick = () => {
+  const s = Object.fromEntries(['companyName', 'companyId', 'bankName', 'bankRouting', 'direction', 'secCode', 'description', 'effectiveDate'].map((k) => [k, $(k).value.trim()]));
+  s.companyId = s.companyId.toUpperCase();
+  s.createdAt = new Date().toISOString().slice(0, 16);
+  const r = makeAchFile($('csv').value, s, { allowDuplicates: $('dups').checked, maxEntries: FREE_LIMIT });
+  render($('msgs'), [...r.errors.map((m) => ['err', m, 'Row']), ...r.warnings.map((m) => ['warn', m, 'Row'])]);
+  const st = $('status');
+  if (r.ok) {
+    st.className = 'status ok'; st.textContent = `File ready: ${r.summary.entries} payments, total ${r.summary.total}. Passed all structure checks.`;
+    $('out').hidden = false; $('out').textContent = r.file; current = r.file;
+  } else {
+    st.className = 'status bad'; st.textContent = `No file made: ${r.errors.length} problem${r.errors.length === 1 ? '' : 's'} to fix first.`;
+    $('out').hidden = true; current = null;
+  }
+  $('download').disabled = !current;
+};
+$('download').onclick = () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([current], { type: 'text/plain' }));
+  a.download = `ach-${$('effectiveDate').value}.ach`; a.click(); URL.revokeObjectURL(a.href);
+};
+</script>
+</body>
+</html>

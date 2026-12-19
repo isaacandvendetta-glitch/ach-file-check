@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NACHA File Format Explained, Record by Record — ACH File Check</title>
+<meta name="description" content="A plain-English map of the NACHA ACH file format: what record types 1, 5, 6, 8 and 9 contain, with the character positions of each field.">
+<link rel="canonical" href="https://isaacandvendetta-glitch.github.io/ach-file-check/guides/nacha-file-format-explained.html">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="top"><div><a class="brand" href="../">ACH File Check</a><a href="./">Guides</a><a href="../privacy.html">Privacy and terms</a></div></header>
+<main class="article">
+<h1>NACHA File Format Explained, Record by Record</h1>
+
+<p>A NACHA file is plain text in which every line, called a record, is exactly 94 characters and begins with a digit that says what kind of record it is. A simple file has a file header (1), a batch header (5), one entry (6) per payment, a batch control (8) and a file control (9).</p>
+<p>Text fields are padded with spaces on the right. Number fields are padded with zeros on the left. Amounts are in cents with no decimal point.</p>
+
+<h2>1: File header</h2>
+<table>
+<thead><tr><th>Positions</th><th>Content</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>1</td></tr>
+<tr><td>2-3</td><td>Priority code, 01</td></tr>
+<tr><td>4-13</td><td>Immediate destination: a space, then your bank's routing number</td></tr>
+<tr><td>14-23</td><td>Immediate origin: the ID your bank gave you</td></tr>
+<tr><td>24-29</td><td>File creation date, YYMMDD</td></tr>
+<tr><td>30-33</td><td>Creation time, HHMM</td></tr>
+<tr><td>34</td><td>File ID modifier, A for the first file of the day</td></tr>
+<tr><td>35-37</td><td>Record size, 094</td></tr>
+<tr><td>38-39</td><td>Blocking factor, 10</td></tr>
+<tr><td>40</td><td>Format code, 1</td></tr>
+<tr><td>41-63</td><td>Bank name</td></tr>
+<tr><td>64-86</td><td>Company name</td></tr>
+<tr><td>87-94</td><td>Reference code, blank</td></tr>
+</tbody>
+</table>
+
+<h2>5: Batch header</h2>
+<table>
+<thead><tr><th>Positions</th><th>Content</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>5</td></tr>
+<tr><td>2-4</td><td>Service class: 220 credits only, 225 debits only, 200 mixed</td></tr>
+<tr><td>5-20</td><td>Company name</td></tr>
+<tr><td>21-40</td><td>Discretionary data</td></tr>
+<tr><td>41-50</td><td>Company ID</td></tr>
+<tr><td>51-53</td><td>Entry class, such as PPD or CCD</td></tr>
+<tr><td>54-63</td><td>Entry description, such as PAYROLL</td></tr>
+<tr><td>64-69</td><td>Descriptive date, optional</td></tr>
+<tr><td>70-75</td><td>Effective entry date, YYMMDD</td></tr>
+<tr><td>76-78</td><td>Settlement date, left blank</td></tr>
+<tr><td>79</td><td>Originator status, 1</td></tr>
+<tr><td>80-87</td><td>First 8 digits of your bank's routing number</td></tr>
+<tr><td>88-94</td><td>Batch number</td></tr>
+</tbody>
+</table>
+
+<h2>6: Entry detail</h2>
+<table>
+<thead><tr><th>Positions</th><th>Content</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>6</td></tr>
+<tr><td>2-3</td><td>Transaction code: 22, 32, 27 or 37</td></tr>
+<tr><td>4-11</td><td>Payee routing number, first 8 digits</td></tr>
+<tr><td>12</td><td>Routing check digit</td></tr>
+<tr><td>13-29</td><td>Account number</td></tr>
+<tr><td>30-39</td><td>Amount in cents</td></tr>
+<tr><td>40-54</td><td>Your ID for the payee</td></tr>
+<tr><td>55-76</td><td>Payee name</td></tr>
+<tr><td>77-78</td><td>Discretionary data</td></tr>
+<tr><td>79</td><td>Addenda indicator, 0 for none</td></tr>
+<tr><td>80-94</td><td>Trace number: bank's 8 digits plus a 7-digit sequence</td></tr>
+</tbody>
+</table>
+
+<h2>8: Batch control</h2>
+<table>
+<thead><tr><th>Positions</th><th>Content</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>8</td></tr>
+<tr><td>2-4</td><td>Service class, same as the header</td></tr>
+<tr><td>5-10</td><td>Entry count</td></tr>
+<tr><td>11-20</td><td>Entry hash</td></tr>
+<tr><td>21-32</td><td>Total debits</td></tr>
+<tr><td>33-44</td><td>Total credits</td></tr>
+<tr><td>45-54</td><td>Company ID</td></tr>
+<tr><td>55-79</td><td>Blank</td></tr>
+<tr><td>80-87</td><td>Bank's 8 digits</td></tr>
+<tr><td>88-94</td><td>Batch number</td></tr>
+</tbody>
+</table>
+
+<h2>9: File control</h2>
+<table>
+<thead><tr><th>Positions</th><th>Content</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>9</td></tr>
+<tr><td>2-7</td><td>Batch count</td></tr>
+<tr><td>8-13</td><td>Block count</td></tr>
+<tr><td>14-21</td><td>Entry count</td></tr>
+<tr><td>22-31</td><td>Entry hash</td></tr>
+<tr><td>32-43</td><td>Total debits</td></tr>
+<tr><td>44-55</td><td>Total credits</td></tr>
+<tr><td>56-94</td><td>Blank</td></tr>
+</tbody>
+</table>
+<p>After the file control, lines of 94 nines fill the file out to a multiple of 10 lines. The tables show the layout this site's builder writes; your bank may want different values in the file header, so compare with its specification.</p>
+
+<p>To see these records for your own data, <a href="../">check or build a file free</a>.</p>
+
+<div class="cta"><strong>Have a file to fix?</strong> Check it in your browser, free. Nothing is uploaded. <a href="../">Open the checker</a></div>
+<h2>Related guides</h2><ul><li><a href="ach-entry-hash-wrong.html">ACH Entry Hash Wrong? How to Calculate It by Hand</a></li><li><a href="ach-record-length-not-94-characters.html">ACH Record Length Is Not 94 Characters: How to Fix</a></li><li><a href="routing-number-check-digit.html">Routing Number Check Digit: The 3-7-1 Formula</a></li><li><a href="excel-leading-zero-routing-account-number.html">Excel Drops Leading Zeros in Routing Numbers: Fix</a></li></ul>
+</main>
+<footer><a href="../privacy.html">Privacy and terms</a> · General information, not bank-specific advice. Confirm requirements with your bank.</footer>
+</body>
+</html>

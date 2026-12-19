@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ACH Batch Control Totals Do Not Match: How to Fix — ACH File Check</title>
+<meta name="description" content="How the entry counts, entry hash and debit and credit totals in ACH batch and file control records are calculated, and why they stop matching.">
+<link rel="canonical" href="https://isaacandvendetta-glitch.github.io/ach-file-check/guides/ach-batch-control-totals-do-not-match.html">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="top"><div><a class="brand" href="../">ACH File Check</a><a href="./">Guides</a><a href="../privacy.html">Privacy and terms</a></div></header>
+<main class="article">
+<h1>ACH Batch Control Totals Do Not Match: How to Fix</h1>
+
+<p>The batch control and file control records are summaries the bank recalculates from the payment lines in your file. If its figures differ from the ones written in those records, the file is rejected, and the cause is almost always a change made to the payment lines after the totals were written.</p>
+
+<h2>What is counted</h2>
+<p>Payment lines are the records starting with <code>6</code>. The batch control starts with <code>8</code>; the file control is the first line starting with <code>9</code>.</p>
+<table>
+<thead><tr><th>Figure</th><th>How it is calculated</th><th>Batch control</th><th>File control</th></tr></thead>
+<tbody>
+<tr><td>Batch count</td><td>Number of batches in the file</td><td>n/a</td><td>2-7</td></tr>
+<tr><td>Entry count</td><td>Number of payment lines (plus addenda lines, if any)</td><td>5-10</td><td>14-21</td></tr>
+<tr><td>Entry hash</td><td>Sum of the first 8 digits of each payee routing number, last 10 digits kept</td><td>11-20</td><td>22-31</td></tr>
+<tr><td>Total debits</td><td>Sum, in cents, of lines with code 27 or 37</td><td>21-32</td><td>32-43</td></tr>
+<tr><td>Total credits</td><td>Sum, in cents, of lines with code 22 or 32</td><td>33-44</td><td>44-55</td></tr>
+</tbody>
+</table>
+<p>The last two columns are character positions. File control figures cover every batch in the file. Amounts are whole cents with no decimal point, padded with zeros on the left.</p>
+
+<h2>Worked example</h2>
+<p>Three credits to fictional payees: $1,250.00, $980.50 and $2,100.75, sent to routing numbers 021000021, 011000015 and 121000248.</p>
+<ul>
+<li>Entry count: <code>000003</code> in the batch control, <code>00000003</code> in the file control.</li>
+<li>Entry hash: 02100002 + 01100001 + 12100024 = 15300027, written <code>0015300027</code>.</li>
+<li>Total credits: 125000 + 98050 + 210075 = 433125 cents, written <code>000000433125</code>.</li>
+<li>Total debits: <code>000000000000</code>.</li>
+</ul>
+
+<h2>Usual causes of a mismatch</h2>
+<ul>
+<li>A payment line was deleted, added or had its amount changed in a text editor.</li>
+<li>The batch control was corrected but the file control was not.</li>
+<li>An amount was written in dollars instead of cents, so $1,250.00 became 1250 instead of 125000.</li>
+<li>Debits were added into the credit total, or the reverse.</li>
+<li>Header, control or filler lines were included in the entry count.</li>
+<li>A transaction code was changed from a credit to a debit code without moving the amount to the other total.</li>
+</ul>
+
+<h2>How to fix it</h2>
+<p>Correct the source data and build the file again, so all five figures are recalculated together. Patching one number by hand tends to leave another one wrong. The checker on this site recomputes each figure and names the one that disagrees, for example "batch credit total does not match the entries" or "file entry count is wrong". It does not read files that contain addenda records.</p>
+
+<p>To recalculate every total, <a href="../">check or build a file free</a>.</p>
+
+<div class="cta"><strong>Have a file to fix?</strong> Check it in your browser, free. Nothing is uploaded. <a href="../">Open the checker</a></div>
+<h2>Related guides</h2><ul><li><a href="ach-entry-hash-wrong.html">ACH Entry Hash Wrong? How to Calculate It by Hand</a></li><li><a href="ach-record-length-not-94-characters.html">ACH Record Length Is Not 94 Characters: How to Fix</a></li><li><a href="routing-number-check-digit.html">Routing Number Check Digit: The 3-7-1 Formula</a></li><li><a href="excel-leading-zero-routing-account-number.html">Excel Drops Leading Zeros in Routing Numbers: Fix</a></li></ul>
+</main>
+<footer><a href="../privacy.html">Privacy and terms</a> · General information, not bank-specific advice. Confirm requirements with your bank.</footer>
+</body>
+</html>
