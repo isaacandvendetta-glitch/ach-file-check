@@ -38,7 +38,7 @@
       <h2>Result</h2>
       <p class="status" id="checkStatus">Nothing checked yet.</p>
       <ul class="msgs" id="checkMsgs"></ul>
-      <p class="note">Checks: 94-character records, record order, routing check digits, entry counts, entry hash, debit and credit totals, block count and padding. Files with addenda records or more than the PPD/CCD basics are not fully supported yet.</p>
+      <p class="note">Checks: 94-character records, record order, routing check digits, entry counts, entry hash, debit and credit totals, block count and padding. Also reads several batches, payment notes (type 05 addenda) and zero-dollar test entries (prenotes). Not supported: international (IAT) files, loan and general-ledger account codes, and return files from your bank.</p>
     </section>
   </div>
 
@@ -149,7 +149,7 @@ $('check').onclick = () => {
   render($('checkMsgs'), r.problems.map((m) => ['err', m, 'Line']));
   if (r.ok) {
     st.className = 'status ok';
-    st.textContent = `No structural problems found: ${r.summary.entries} entries, credits ${centsToText(r.summary.creditCents)}, debits ${centsToText(r.summary.debitCents)}.`;
+    st.textContent = `No structural problems found: ${r.summary.entries} ${r.summary.entries === 1 ? 'entry' : 'entries'} in ${r.summary.batches} batch${r.summary.batches === 1 ? '' : 'es'}${r.summary.addenda ? `, ${r.summary.addenda} addenda` : ''}, credits ${centsToText(r.summary.creditCents)}, debits ${centsToText(r.summary.debitCents)}.`;
   } else {
     st.className = 'status bad';
     st.textContent = `${r.problems.length} problem${r.problems.length === 1 ? '' : 's'} found.`;

@@ -205,35 +205,63 @@ export function validateFile(text) {
   if (problems.length) return { ok: false, problems };
   if (lines.length % 10 !== 0) p(lines.length, 'record count is not a multiple of 10 (missing 9-fill padding)');
   if (lines[0][0] !== '1') p(1, 'first record must be a file header (type 1)');
+  // Compares a numeric field with the expected value; reports letters or blanks instead of throwing.
+  const same = (n, raw, want, label, msg) => {
+    if (!/^\d+$/.test(raw)) p(n, `${label} is not numeric`);
+    else if (BigInt(raw) !== BigInt(want)) p(n, msg);
+  };
+  // Called when the records belonging to the last entry are over.
+  const closeEntry = () => {
+    if (open?.wants && !open.got) p(open.line, 'addenda indicator is 1 but no addenda record follows this payment');
+    open = null;
+  };
+  let open = null, fPayments = 0, fAddenda = 0;
   let batch = null, batches = 0, fEntries = 0, fHash = 0n, fDebit = 0n, fCredit = 0n, control = null;
   for (let i = 1; i < lines.length; i++) {
     const l = lines[i], n = i + 1, t = l[0];
     if (control) { if (l !== '9'.repeat(94)) p(n, 'only 9-fill records may follow the file control record'); continue; }
+    if (t !== '7') closeEntry();
     if (t === '5') {
       if (batch) p(n, 'batch header inside an open batch');
-      batch = { svc: l.slice(1, 4), count: 0, hash: 0n, debit: 0n, credit: 0n, odfi: l.slice(79, 87), last: 0 };
+      batch = { svc: l.slice(1, 4), sec: l.slice(50, 53), count: 0, hash: 0n, debit: 0n, credit: 0n, odfi: l.slice(79, 87), last: 0 };
       if (!['200', '220', '225'].includes(batch.svc)) p(n, `unknown service class ${batch.svc}`);
+      if (batch.sec === 'IAT') p(n, 'international (IAT) batches use a different layout and are not supported by this checker');
       if (!/^\d{6}$/.test(l.slice(69, 75))) p(n, 'effective entry date is not YYMMDD');
     } else if (t === '6') {
       if (!batch) { p(n, 'entry outside a batch'); continue; }
+      open = { line: n, trace: l.slice(87, 94), wants: l[78] === '1', got: 0 };
+      batch.count++; fPayments++;
       const code = l.slice(1, 3), rt = l.slice(3, 12), amt = l.slice(29, 39), trace = l.slice(79, 94);
       if (!routingIsValid(rt)) p(n, `routing number ${rt} fails the check digit`);
+      if (/^\d{8}/.test(rt)) batch.hash += BigInt(rt.slice(0, 8));
       if (!/^\d{10}$/.test(amt)) { p(n, 'amount is not numeric'); continue; }
-      const isCredit = ['22', '32'].includes(code), isDebit = ['27', '37'].includes(code);
+      const isCredit = ['22', '32', '23', '33', '24', '34'].includes(code), isDebit = ['27', '37', '28', '38', '29', '39'].includes(code);
       if (!isCredit && !isDebit) p(n, `unsupported transaction code ${code}`);
+      if ((isCredit || isDebit) && !'27'.includes(code[1]) && BigInt(amt) !== 0n) p(n, `transaction code ${code} is a test or zero-dollar entry, so its amount must be zero`);
       if (batch.svc === '220' && isDebit) p(n, 'debit entry in a credits-only batch');
       if (batch.svc === '225' && isCredit) p(n, 'credit entry in a debits-only batch');
       if (trace.slice(0, 8) !== batch.odfi) p(n, 'trace number does not start with the originating bank ID');
       const sq = Number(trace.slice(8)); if (!(sq > batch.last)) p(n, 'trace numbers are not ascending'); batch.last = sq;
-      if (l[78] !== '0') p(n, 'addenda records are not supported by this validator');
-      batch.count++; batch.hash += BigInt(rt.slice(0, 8));
+      if (!'01'.includes(l[78])) p(n, 'addenda indicator (position 79) must be 0 or 1');
       if (isCredit) batch.credit += BigInt(amt); else batch.debit += BigInt(amt);
+    } else if (t === '7') {
+      if (!batch) { p(n, 'addenda record outside a batch'); continue; }
+      batch.count++; fAddenda++;
+      if (!open) { p(n, 'addenda record does not follow a payment'); continue; }
+      open.got++;
+      const kind = l.slice(1, 3);
+      if (!open.wants && open.got === 1) p(open.line, 'addenda indicator is 0 but an addenda record follows this payment');
+      if (kind === '98' || kind === '99') { p(n, 'this looks like a return or correction file from the bank; the checker only covers files you send'); continue; }
+      if (kind !== '05') { p(n, `unsupported addenda type ${kind}`); continue; }
+      if (['PPD', 'CCD'].includes(batch.sec) && open.got === 2) p(n, `${batch.sec} payments can carry only one addenda record`);
+      same(n, l.slice(83, 87), open.got, 'addenda sequence number', `addenda sequence number says ${Number(l.slice(83, 87))}, expected ${open.got}`);
+      if (l.slice(87, 94) !== open.trace) p(n, 'addenda entry number does not match the payment above it (last 7 digits of its trace number)');
     } else if (t === '8') {
       if (!batch) { p(n, 'batch control without a batch'); continue; }
       if (Number(l.slice(4, 10)) !== batch.count) p(n, `batch entry count says ${Number(l.slice(4, 10))}, file has ${batch.count}`);
-      if (BigInt(l.slice(10, 20)) !== batch.hash % 10000000000n) p(n, 'batch entry hash does not match the entries');
-      if (BigInt(l.slice(20, 32)) !== batch.debit) p(n, 'batch debit total does not match the entries');
-      if (BigInt(l.slice(32, 44)) !== batch.credit) p(n, 'batch credit total does not match the entries');
+      same(n, l.slice(10, 20), batch.hash % 10000000000n, 'batch entry hash', 'batch entry hash does not match the entries');
+      same(n, l.slice(20, 32), batch.debit, 'batch debit total', 'batch debit total does not match the entries');
+      same(n, l.slice(32, 44), batch.credit, 'batch credit total', 'batch credit total does not match the entries');
       batches++; fEntries += batch.count; fHash += batch.hash; fDebit += batch.debit; fCredit += batch.credit; batch = null;
     } else if (t === '9') {
       if (batch) p(n, 'file control before the batch was closed');
@@ -241,14 +269,14 @@ export function validateFile(text) {
       if (Number(l.slice(1, 7)) !== batches) p(n, 'file batch count is wrong');
       if (Number(l.slice(7, 13)) !== lines.length / 10) p(n, 'file block count is wrong');
       if (Number(l.slice(13, 21)) !== fEntries) p(n, 'file entry count is wrong');
-      if (BigInt(l.slice(21, 31)) !== fHash % 10000000000n) p(n, 'file entry hash is wrong');
-      if (BigInt(l.slice(31, 43)) !== fDebit) p(n, 'file debit total is wrong');
-      if (BigInt(l.slice(43, 55)) !== fCredit) p(n, 'file credit total is wrong');
+      same(n, l.slice(21, 31), fHash % 10000000000n, 'file entry hash', 'file entry hash is wrong');
+      same(n, l.slice(31, 43), fDebit, 'file debit total', 'file debit total is wrong');
+      same(n, l.slice(43, 55), fCredit, 'file credit total', 'file credit total is wrong');
     } else p(n, `unknown record type "${t}"`);
   }
   if (!control) p(lines.length, 'file control record (type 9) is missing');
   if (!batches) p(lines.length, 'file has no complete batch');
-  return { ok: problems.length === 0, problems, summary: { batches, entries: fEntries, debitCents: fDebit, creditCents: fCredit } };
+  return { ok: problems.length === 0, problems, summary: { batches, entries: fPayments, addenda: fAddenda, debitCents: fDebit, creditCents: fCredit } };
 }
 
 // ---------- one call: sheet in, safe file out (or a list of reasons why not) ----------
